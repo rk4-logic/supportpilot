@@ -1,0 +1,32 @@
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from app.core.config import settings
+
+
+engine = create_engine(
+    settings.DATABASE_URL,
+    pool_pre_ping=True,
+)
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False,
+)
+
+
+def get_db():
+    """
+    Provide one database session per request.
+
+    The session is automatically closed after
+    the request finishes.
+    """
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()
